@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>GoalPilot concept demo</title>
+<meta name="claude:search" content="Clickable student concept demo of GoalPilot, a goal-based savings planner for a bike purchase. Step through the goal, the plan, approving an allocation change and a price rise. All data is hypothetical.">
+<style>
+/* one phone-width column: note, step bar, one screen card */
+:root{--bg:#f1f0fb;--card:#fff;--fg:#241d55;--mut:#5d5a75;--line:#d9d3ea;--acc:#4a14e8;--on:#fff;--soft:#fbf3dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141126;--card:#1f1b37;--fg:#eeeaff;--mut:#b3aed0;--line:#3a3460;--acc:#a58cff;--on:#140d33;--soft:#322b1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141126;--card:#1f1b37;--fg:#eeeaff;--mut:#b3aed0;--line:#3a3460;--acc:#a58cff;--on:#140d33;--soft:#322b1f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:0 auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:400 28px Georgia,serif;margin:0}h2{font:400 21px Georgia,serif;margin:0 0 12px}
+.n{color:var(--mut);font-size:12.5px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.b{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.h{background:var(--soft)}
+button{font:600 14px system-ui,sans-serif;width:100%;padding:11px;margin-top:8px;border-radius:24px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.o{background:transparent;color:var(--acc)}button:focus-visible{outline:3px solid var(--fg)}
+.bar{display:flex;gap:6px;margin-top:12px}.bar i{flex:1;height:4px;border-radius:2px;background:var(--line)}.bar i.on{background:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>GoalPilot</h1>
+<div class="n">Student concept demo for PMx 2027. Not a real product or investment advice. Sample data only; no money moves.</div>
+<div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="s" id="v" aria-live="polite"></div>
+</main>
+<script>
+const b=(t,h)=>`<div class="b${h?' h':''}">${t}</div>`,btn=(t,g,o)=>`<button class="${o?'o':''}" data-g="${g}">${t}</button>`;
+let eq=true,res='';
+const S={
+goal:()=>['1. Tell us your goal',b('“Do saal mein bike leni hai, 1.2 lakh ki”',1)+b('Price today: ₹1,20,000<br>Date: 24 months<br>Expected price then: <b>₹1,32,300</b>')+b('Saved: ₹40,000<br>Can add: ₹3,000 a month')+b('Emergency fund kept separately: yes')+btn('Build my plan','plan')],
+plan:()=>['2. Your plan',b('Needed: <b>₹3,400 a month</b><br>You said ₹3,000',1)+b('Debt fund 75%<br>Equity 15%<br>Savings 10%')+b('Your date is fixed, so most money stays steady. Returns are not guaranteed.')+b('If equity falls 30%, you lose about ₹1,800 today.')+btn('Approve plan','change')+btn('No equity instead','noeq',1)],
+change:()=>eq?['3. Approve a change',b('<b>Month 12: time to reduce risk</b><br>Balance about ₹84,880',1)+b('Equity 10% → 0%<br>Debt 80% → 90%<br>Savings stays 10%')+b('You give up possible gains. An equity fall can no longer hit this goal.')+b('Nothing moves until you approve.')+btn('Approve change','ok')+btn('Keep current mix','keep',1)+btn('Ask why','why',1)+(res?b(res,1):'')]:['3. Month 12 check',b('Your plan holds no equity, so there is nothing to change.',1)+btn('Continue','price')],
+price:()=>['4. Bike price rose',b('Expected price: ₹1,32,300 → <b>₹1,38,600</b>',1)+b('We will not add risk to close this gap.')+btn('A. Add ₹480 a month','a')+btn('B. Buy about 2 months later','z',1)],
+done:()=>['Plan updated',b(res,1)+btn('Start again','goal')]};
+let cur='goal';
+function show(k){cur=k;const[t,h]=S[k]();v.innerHTML=`<h2>${t}</h2>${h}`;const i={goal:0,plan:1,change:2,price:3,done:4}[k];document.querySelectorAll('.bar i').forEach((e,j)=>e.classList.toggle('on',j<=i))}
+v.onclick=e=>{const g=e.target.dataset.g;if(!g)return;
+if(g==='goal'){eq=true;res='';show(g)}
+else if(g==='plan'){show(g)}
+else if(g==='change'){res='';show(g)}
+else if(g==='noeq'){eq=false;show('change')}
+else if(g==='ok'){show('price')}
+else if(g==='keep'){res='Your choice is kept. If equity falls 30% now, you lose about ₹2,500. We will show this again in 30 days.<button data-g="price">Continue</button>';show('change')}
+else if(g==='why'){res='Your bike is 12 months away. That leaves little time to recover from a market fall.';show('change')}
+else if(g==='price'){show('price')}
+else{res=g==='a'?'Demo: you chose to add ₹480 a month.':'Demo: you chose to buy about 2 months later.';show('done')}};
+show('goal');
+</script>
+</body>
+</html>
